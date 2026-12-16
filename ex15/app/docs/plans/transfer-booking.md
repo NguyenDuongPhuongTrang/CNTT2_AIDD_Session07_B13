@@ -1,0 +1,9 @@
+# Plan: Chuyển lịch cho đồng nghiệp
+
+| Task | File sẽ sửa | Kết quả mong đợi | Cách kiểm |
+|---|---|---|---|
+| 1. Cập nhật schema lưu vết chuyển lịch | `server/db.js` | Bảng `bookings` có thêm cột `transferred_to TEXT` (nếu chưa có thì `ALTER TABLE`). | Khởi động `npm run server`, kiểm tra `PRAGMA table_info(bookings)`. |
+| 2. Viết API chuyển lịch | `server/index.js` | Thêm `PATCH /api/bookings/:id/transfer` chuẩn hóa `trim()`, kiểm tra rỗng / tự chuyển cho mình (`400`), không tồn tại hoặc đã hủy (`404`), trùng khung giờ bất kỳ phòng nào của người nhận trừ giờ liền kề (`409`), hủy dòng cũ (`cancelled_at`, `transferred_to`) và chèn dòng mới trong transaction. | Gọi API bằng script Node kiểm tra đủ 5 trường hợp: thành công, giờ liền kề thành công, tên rỗng/tự chuyển (`400`), đã hủy (`404`), trùng lịch người nhận (`409`). |
+| 3. Thêm bộ chọn người dùng dùng chung toàn ứng dụng | `src/main.jsx`, `src/BookingForm.jsx` | Thanh đầu trang có bộ chọn **Người dùng** (`Nam`, `Hà`, `Linh`), truyền `currentUser` xuống `BookingForm` và `MyBookings` để xem và đặt đúng người đang chọn. | Kiểm tra khi đổi sang `Hà`, `BookingForm` gửi `owner: 'Hà'` và `MyBookings` tải `/api/bookings?owner=Hà`. |
+| 4. Thêm giao diện chuyển lịch ở thẻ lịch | `src/MyBookings.jsx` | Mỗi thẻ có nút **Chuyển lịch** (đóng khung Đổi giờ/Hủy lịch nếu đang mở), ô nhập kèm gợi ý tên đồng nghiệp (`datalist`), nút **Xác nhận chuyển** và **Đóng**, báo lỗi trực tiếp và cập nhật danh sách khi thành công. | Chạy dev server, thực hiện chuyển lịch trên trình duyệt (thành công, lỗi tự chuyển, lỗi trùng giờ, đổi người dùng kiểm tra lịch đã sang `Hà`). |
+| 5. Căn chỉnh CSS và kiểm thử tổng thể | `src/styles.css` | Style bộ chọn người dùng trên header và khung chuyển lịch trên thẻ đồng bộ giao diện hiện có, nút chính `#b3121b` bo góc `8px`. | Chạy `npm run build` sạch lỗi; chạy lại server và kiểm tra đối chiếu toàn bộ 6 tiêu chí nghiệm thu trong spec. |
